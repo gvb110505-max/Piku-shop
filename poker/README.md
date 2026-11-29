@@ -72,6 +72,7 @@ poker/
 │  ├─ ws.js           의존성 없는 WebSocket 구현
 │  └─ qr.js           의존성 없는 QR 코드 생성기
 ├─ public/            클라이언트 (HTML/CSS/JS 모듈)
+│  └─ cards/          카드 이미지 52장 + 뒷면 (WebP 360×504, 파일명 = 카드 코드: As, Td, back)
 └─ test/              족보 판정 · 엔진 퍼징 테스트
 ```
 

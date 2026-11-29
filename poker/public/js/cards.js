@@ -13,6 +13,19 @@ const VS = '︎'; // iOS 에서 이모지로 바뀌지 않도록 텍스트 표�
 export const SUIT_SYM = { s: '♠' + VS, h: '♥' + VS, d: '♦' + VS, c: '♣' + VS };
 const RANK_TXT = { T: '10' };
 
+/** 카드 이미지 경로 (public/cards/<코드>.webp, 예: As, Td, back) */
+export const cardImg = (code) => `/cards/${code}.webp`;
+export const ALL_CARD_CODES = [...'23456789TJQKA'].flatMap((r) => [...'shdc'].map((s) => r + s));
+
+/** 첫 딜 전에 모든 카드 이미지를 미리 받아 둠 */
+export function preloadCards() {
+  for (const code of [...ALL_CARD_CODES, 'back']) {
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = cardImg(code);
+  }
+}
+
 export function cardEl(code, down = false) {
   const c = document.createElement('div');
   c.className = 'card';
@@ -32,11 +45,12 @@ export function setCardFace(c, code) {
     return;
   }
   const r = code[0], s = code[1];
-  front.className = 'face front suit-' + s;
+  front.className = 'face front suit-' + s + ('JQK'.includes(r) ? ' court' : '');
+  // 원본 그림 + 작은 화면에서도 읽히는 큰 모서리 표시(원래 인덱스 위에 덮음)
   front.innerHTML =
+    `<img class="art" src="${cardImg(code)}" alt="" draggable="false" decoding="async">` +
     `<span class="corner"><span class="rk${r === 'T' ? ' ten' : ''}">${RANK_TXT[r] || r}</span>` +
-    `<span class="st-s">${SUIT_SYM[s]}</span></span>` +
-    `<span class="st-b">${SUIT_SYM[s]}</span>`;
+    `<span class="st-s">${SUIT_SYM[s]}</span></span>`;
 }
 
 // [액면가, 바탕색, 줄무늬색]

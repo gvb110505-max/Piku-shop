@@ -162,49 +162,45 @@ svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-wid
 .card.down .card-inner { transform: rotateY(180deg); }
 .card.instant .card-inner { transition: none; }
 .face {
-  position: absolute; inset: 0; border-radius: calc(var(--w) * 0.1);
+  position: absolute; inset: 0; border-radius: calc(var(--w) * 0.065);
   backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
 }
+/* 카드 이미지(public/cards). 종이색은 이미지 바탕(#fffdf7)과 같게 맞춤 */
 .front {
-  background: linear-gradient(165deg, #ffffff 0%, #f5f6f8 60%, #e9ebef 100%);
-  color: var(--card-black);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 calc(var(--w) * 0.05) calc(var(--w) * 0.16) rgba(0, 0, 0, 0.5);
+  background: #fffdf7; color: #15161a;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14), 0 calc(var(--w) * 0.05) calc(var(--w) * 0.16) rgba(0, 0, 0, 0.5);
 }
-.front.suit-h { color: var(--card-red); }
-.front.suit-d { color: var(--card-d); }
-.front.suit-c { color: var(--card-c); }
+.front .art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.front.suit-h, .front.suit-d { color: #c0142f; }
+/* 큰 모서리 표시: 원래 인덱스 자리(가로 16%, 세로 19%)만 종이색으로 덮고,
+   글자는 숫자 카드 핍(가로 24%~)·그림 카드 테두리(가로 18%~)에 닿지 않게 둔다 */
 .front .corner {
-  position: absolute; left: 0.05em; top: 0.05em; width: 0.36em;
-  display: flex; flex-direction: column; align-items: center;
+  position: absolute; left: 0; top: 0; width: 0.25em; display: flex; flex-direction: column; align-items: center;
+  padding-top: 0.035em; padding-left: 0.03em; isolation: isolate;
+  font-family: Georgia, 'Times New Roman', 'Noto Serif', 'Noto Serif KR', serif;
 }
-.front .rk {
-  display: block; font-size: 0.44em; font-weight: 800; line-height: 0.92;
-  letter-spacing: -0.05em; font-variant-numeric: lining-nums; white-space: nowrap;
+.front .corner::before {
+  content: ''; position: absolute; left: 0; top: 0; width: 0.165em; height: 0.265em; background: #fffdf7; z-index: -1;
 }
-.front .rk.ten { font-size: 0.37em; letter-spacing: -0.11em; margin-left: -0.08em; line-height: 1.04; }
-.front .st-s { display: block; font-size: 0.26em; line-height: 1; margin-top: 0.12em; }
-.front .st-b { position: absolute; right: 0.05em; bottom: 0.02em; font-size: 0.62em; line-height: 1; }
-body.four-color .front.suit-d,
-body.four-color .front.suit-c { color: #fff; }
-body.four-color .front.suit-d { background: linear-gradient(165deg, #3b7ee8, #1d55bd); }
-body.four-color .front.suit-c { background: linear-gradient(165deg, #22a352, #13753a); }
-body.four-color .front.suit-h { background: linear-gradient(165deg, #ea3c4a, #b8182a); color: #fff; }
-body.four-color .front.suit-s { background: linear-gradient(165deg, #3a3f4a, #16181d); color: #fff; }
+.front .rk { display: block; font-size: 0.25em; font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; white-space: nowrap; }
+.front.court .rk { font-size: 0.23em; }
+.front .rk.ten { font-size: 0.2em; letter-spacing: -0.08em; margin-left: -0.04em; line-height: 1.15; }
+.front .st-s { display: block; font-size: 0.16em; line-height: 1; margin-top: 0.06em; }
+/* 아주 작게 보일 때(남의 카드·작은 휴대폰 보드)는 그림의 핍이 어차피 안 보이므로 표시를 더 크게 */
+.card { container-type: inline-size; }
+@container (max-width: 50px) {
+  .front .corner { width: 0.42em; padding-left: 0.04em; }
+  .front .corner::before { width: 0.44em; height: 0.66em; border-bottom-right-radius: 0.06em; }
+  .front .rk, .front.court .rk { font-size: 0.4em; }
+  .front .rk.ten { font-size: 0.32em; }
+  .front .st-s { font-size: 0.26em; }
+}
+body.four-color .front.suit-d .corner { color: #1d5fd1; }
+body.four-color .front.suit-c .corner { color: #13853b; }
 .back {
   transform: rotateY(180deg);
-  background:
-    radial-gradient(circle at 50% 50%, rgba(255, 220, 150, 0.22) 0 12%, transparent 13%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.10) 0 1.5px, transparent 1.5px 5px),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.10) 0 1.5px, transparent 1.5px 5px),
-    linear-gradient(160deg, #c22a43 0%, #7d1226 100%);
-  box-shadow:
-    inset 0 0 0 calc(var(--w) * 0.055) #f6f2ea,
-    inset 0 0 0 calc(var(--w) * 0.075) rgba(0, 0, 0, 0.25),
-    0 calc(var(--w) * 0.05) calc(var(--w) * 0.16) rgba(0, 0, 0, 0.55);
-}
-.back::after {
-  content: '♠\FE0E'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%);
-  font-size: 0.34em; color: rgba(255, 226, 160, 0.85); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  background: #fffdf7 url('/cards/back.webp') center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14), 0 calc(var(--w) * 0.05) calc(var(--w) * 0.16) rgba(0, 0, 0, 0.55);
 }
 .card.hl { translate: 0 -12%; }
 .card.hl .front { box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(244, 201, 93, 0.75), 0 6px 14px rgba(0, 0, 0, 0.5); }
@@ -669,12 +665,9 @@ input[type='range'].slider { -webkit-appearance: none; appearance: none; flex: 1
 @keyframes lobbyIn { from { opacity: 0; transform: translateY(20px) scale(0.97); } }
 .lobby-cards { position: relative; height: 92px; margin-bottom: 10px; }
 .lc {
-  position: absolute; left: 50%; top: 4px; width: 60px; height: 84px; border-radius: 8px; background: linear-gradient(165deg, #fff, #eceef2);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55); color: #15171c; text-align: left; padding: 4px 6px;
+  position: absolute; left: 50%; top: 4px; width: 60px; height: 84px; border-radius: 4px; background: #fffdf7;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
-.lc b { display: block; font-size: 26px; font-weight: 850; line-height: 1; }
-.lc i { font-style: normal; position: absolute; right: 5px; bottom: 2px; font-size: 34px; line-height: 1; }
-.lc.red { color: var(--card-red); }
 .lc1 { transform: translateX(-82%) rotate(-12deg); animation: lc1 3s ease-in-out infinite; }
 .lc2 { transform: translateX(-18%) rotate(10deg); animation: lc2 3s ease-in-out infinite; }
 @keyframes lc1 { 50% { transform: translateX(-86%) rotate(-15deg) translateY(-3px); } }

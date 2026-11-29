@@ -1,7 +1,7 @@
 import { Net } from './net.js';
 import { sound } from './sound.js';
 import { computeLayout } from './layout.js';
-import { cardEl, setCardFace, chipStack, fmt, fmtShort } from './cards.js';
+import { cardEl, setCardFace, chipStack, fmt, fmtShort, preloadCards } from './cards.js';
 
 const AVATARS = ['🦊', '🐼', '🐯', '🐸', '🐵', '🦁', '🐨', '🐰', '🐻', '🐧', '🦄', '🐙', '🐶', '🐱', '🐲', '🦉', '🐷', '🐳', '🦖', '👽', '🤖', '👻', '🎃', '😎'];
 const EMOTES = ['😂', '👍', '😱', '🔥', '😭', '🤔', '💸', '🙏', '😤', '🤫', '👏', '🍀'];
@@ -183,6 +183,7 @@ function init() {
   new ResizeObserver(() => { if (S.state) { ensureLayout(); renderAll(null, []); } }).observe($('table-area'));
 
   ensureLayout();
+  preloadCards();
   requestAnimationFrame(frame);
   net.connect(true);
   setTimeout(() => { if (!net.online) $('conn').classList.add('show'); }, 1500);

@@ -6,6 +6,9 @@
     { "source": "/qr.svg", "destination": "/api/server" },
     { "source": "/api/info", "destination": "/api/server" }
   ],
+  "headers": [
+    { "source": "/cards/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, immutable" }] }
+  ],
   "functions": {
     "api/server.js": { "maxDuration": 300 }
   }
