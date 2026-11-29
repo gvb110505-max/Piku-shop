@@ -6,6 +6,48 @@ class Sound {
     this.master = null;
     this.noiseBuf = null;
     this.enabled = true;
+    this.raw = {}; // 받아 둔 파일(ArrayBuffer)
+    this.samples = {}; // 디코딩된 AudioBuffer
+  }
+
+  /** 녹음된 효과음 파일을 미리 받아 둠. 디코딩은 오디오가 켜진 뒤(unlock)에 */
+  preload(map) {
+    for (const [name, url] of Object.entries(map)) {
+      fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((buf) => {
+          if (!buf) return;
+          this.raw[name] = buf;
+          this.decode(name);
+        })
+        .catch(() => {});
+    }
+  }
+
+  decode(name) {
+    const buf = this.raw[name];
+    if (!this.ctx || !buf || this.samples[name]) return;
+    delete this.raw[name];
+    const done = (audio) => { this.samples[name] = audio; };
+    try {
+      const p = this.ctx.decodeAudioData(buf, done, () => {});
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) { /* */ }
+  }
+
+  /** 녹음된 효과음 재생. 아직 준비 안 됐으면 false */
+  sample(name, { rate = 1, gain = 1, when = 0 } = {}) {
+    const buf = this.samples[name];
+    if (!buf) return false;
+    const ctx = this.ctx;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = rate;
+    const g = ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(this.master);
+    src.start(ctx.currentTime + when);
+    return true;
   }
 
   unlock() {
@@ -22,6 +64,7 @@ class Sound {
         this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         const d = this.noiseBuf.getChannelData(0);
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        for (const name of Object.keys(this.raw)) this.decode(name);
       }
       if (this.ctx.state === 'suspended') this.ctx.resume();
     } catch (_) { /* 오디오 미지원 */ }
@@ -68,18 +111,26 @@ class Sound {
     this.noise({ dur: 0.03, type: 'highpass', freq: 4000, gain: 0.08, when });
   }
 
-  play(name) {
+  /**
+   * @param {string} name
+   * @param {{rate?: number, gain?: number}} [opt] 녹음 효과음의 속도/음량 조절
+   */
+  play(name, opt = {}) {
     if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
     try {
       switch (name) {
         case 'deal':
+          // 카드 한 장 나눠주는 소리: 매번 조금씩 다르게 들리도록 속도를 살짝 흔듦
+          if (this.sample('deal', { rate: (opt.rate || 1) * (0.94 + Math.random() * 0.12), gain: opt.gain ?? 0.9 })) break;
           this.noise({ dur: 0.1, freq: 1800, to: 5200, q: 0.7, gain: 0.32 });
           break;
         case 'flip':
+          if (this.sample('deal', { rate: 1.3 + Math.random() * 0.1, gain: opt.gain ?? 0.4 })) break;
           this.noise({ dur: 0.06, type: 'highpass', freq: 2600, gain: 0.22 });
           this.tone({ freq: 900, to: 500, dur: 0.05, type: 'triangle', gain: 0.05 });
           break;
         case 'shuffle':
+          if (this.sample('shuffle', { rate: opt.rate || 1, gain: opt.gain ?? 0.95 })) break;
           for (let i = 0; i < 12; i++) this.noise({ dur: 0.035, freq: 2600 + Math.random() * 1500, q: 1.2, gain: 0.1, when: i * 0.028 });
           break;
         case 'chip':

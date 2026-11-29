@@ -184,6 +184,7 @@ function init() {
 
   ensureLayout();
   preloadCards();
+  sound.preload({ shuffle: '/sounds/shuffle.mp3', deal: '/sounds/deal.mp3' });
   requestAnimationFrame(frame);
   net.connect(true);
   setTimeout(() => { if (!net.online) $('conn').classList.add('show'); }, 1500);
@@ -681,7 +682,7 @@ function animatePass(kind, cards, ms, w, ht) {
         { transform: 'none' },
       ], opt({ delay: i * 6, duration: ms - n * 6 }));
     });
-    setTimeout(() => sound.play('shuffle'), ms * 0.55);
+    setTimeout(() => sound.play('shuffle'), ms * 0.3);
   } else if (kind === 'cut') {
     // 위쪽 절반을 떼어 옆으로 옮긴 뒤 아래로
     cards.forEach((c, i) => {
@@ -697,7 +698,7 @@ function animatePass(kind, cards, ms, w, ht) {
         { transform: 'none' },
       ], opt());
     });
-    setTimeout(() => sound.play('flip'), ms * 0.6);
+    setTimeout(() => sound.play('deal', { rate: 0.85, gain: 0.8 }), ms * 0.55);
   } else if (kind === 'overhand') {
     // 몇 장씩 떼어 반대편으로 떨어뜨리기
     const packets = 5;
@@ -709,8 +710,7 @@ function animatePass(kind, cards, ms, w, ht) {
         { transform: 'none' },
       ], { duration: ms * 0.5, delay: (p * ms * 0.5) / packets, easing: 'ease-in-out' });
     });
-    setTimeout(() => sound.play('deal'), ms * 0.3);
-    setTimeout(() => sound.play('deal'), ms * 0.65);
+    setTimeout(() => sound.play('shuffle', { rate: 1.2, gain: 0.6 }), ms * 0.15);
   } else {
     // 워시: 펼쳐서 문지른 뒤 다시 모으기
     cards.forEach((c) => {
@@ -723,8 +723,8 @@ function animatePass(kind, cards, ms, w, ht) {
         { transform: 'none' },
       ], opt());
     });
-    setTimeout(() => sound.play('fold'), ms * 0.2);
-    setTimeout(() => sound.play('fold'), ms * 0.6);
+    setTimeout(() => sound.play('shuffle', { rate: 0.8, gain: 0.75 }), ms * 0.1);
+    setTimeout(() => sound.play('shuffle', { rate: 0.9, gain: 0.6 }), ms * 0.5);
   }
 }
 
