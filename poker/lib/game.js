@@ -973,7 +973,7 @@ class Game extends EventEmitter {
     }
     h.result = { byFold: false, winners, pots: potResults, hands };
     for (const w of winners) {
-      this.addLog(`🏆 ${w.name} 님이 ${w.amount.toLocaleString()} 획득 (${w.label})`, 'win');
+      this.addLog(`${w.name} 님이 ${w.amount.toLocaleString()} 획득 (${w.label})`, 'win');
     }
     this.emitEv({ k: 'win', winners, byFold: false });
     const hid = h.id;
@@ -1003,7 +1003,7 @@ class Game extends EventEmitter {
       pots: [{ amount, winners: [winnerHp.seat], label: '' }],
       hands: {},
     };
-    this.addLog(`🏆 ${p.name} 님이 ${amount.toLocaleString()} 획득`, 'win');
+    this.addLog(`${p.name} 님이 ${amount.toLocaleString()} 획득`, 'win');
     this.emitEv({ k: 'win', winners: h.result.winners, byFold: true });
     const hid = h.id;
     this.schedule(this.T.foldWin, () => {
@@ -1049,7 +1049,7 @@ class Game extends EventEmitter {
         const w = alive[0];
         this.started = false;
         this.gameOver = { id: w.id, name: w.name, avatar: w.avatar, chips: w.chips };
-        this.addLog(`🎉 ${w.name} 님이 최종 우승했습니다!`, 'win');
+        this.addLog(`${w.name} 님이 최종 우승했습니다`, 'win');
         this.emitEv({ k: 'gameOver', winner: this.gameOver });
       }
     }

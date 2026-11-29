@@ -816,7 +816,7 @@ function renderPot(s) {
       main = sameHand && res.pots.length === 1 ? '스플릿 팟' : ws.map((w) => esc(w.name)).join(' · ') + ' 승리';
       sub = (sameHand && ws[0].label ? `${esc(ws[0].label)}<br>` : '') + ws.map((w) => `${esc(w.name)} +${fmt(w.amount)}`).join(' · ');
     }
-    const r = h('div', 'result', `<div class="r-main">${mine ? '🏆 ' : ''}${main}</div><div class="r-sub">${sub}</div>`);
+    const r = h('div', 'result', `<div class="r-main">${main}</div><div class="r-sub">${sub}</div>`);
     z.appendChild(r);
     return;
   }
@@ -848,7 +848,7 @@ function renderCenterMsg(s) {
     const me = s.me;
     const isHost = !!me?.isHost;
     if (s.gameOver && !s.started) {
-      html = `<div class="cm-card"><div class="cm-title">🎉 ${esc(s.gameOver.avatar)} ${esc(s.gameOver.name)} 최종 우승!</div>
+      html = `<div class="cm-card"><div class="cm-title">${esc(s.gameOver.avatar)} ${esc(s.gameOver.name)} 최종 우승</div>
         <div class="cm-sub">최종 칩 ${fmt(s.gameOver.chips)}</div>
         ${isHost ? '<button class="btn btn-gold" data-a="reset">새 게임 준비</button>' : ''}</div>`;
     } else if (!s.started) {
@@ -1120,7 +1120,7 @@ function buildInfo() {
         html = '<span class="info-text">자리비움 중 — 핸드에 참여하지 않습니다</span><button class="btn btn-green btn-sm" data-a="back">게임 복귀</button>';
       } else if (s.hand && me.inHand && s.hand.result) {
         const w = s.hand.result.winners.find((x) => x.seat === me.seat);
-        const msg = w ? `<span class="info-text">🏆 <b style="color:var(--gold)">+${fmt(w.amount)}</b> 획득</span>` : '<span class="info-text">다음 핸드가 곧 시작됩니다</span>';
+        const msg = w ? `<span class="info-text"><b style="color:var(--gold)">+${fmt(w.amount)}</b> 획득</span>` : '<span class="info-text">다음 핸드가 곧 시작됩니다</span>';
         html = msg + (!me.shown ? `<button class="btn btn-sm" data-a="show">${icon('cards', 15)} 내 카드 공개</button>` : '');
       } else if (s.hand && me.inHand && me.folded) {
         html = '<span class="info-text dots">폴드했습니다. 다음 핸드를 기다리는 중</span>';
@@ -1287,8 +1287,6 @@ function winFx(ev, s) {
         e._win.classList.remove('show');
         void e._win.offsetWidth;
         e._win.classList.add('show');
-        if (me && w.seat === me.seat) sparkle(to, 22);
-        else sparkle(to, 8);
       }, 620);
     }, delay + k * 220);
   });
@@ -1300,15 +1298,6 @@ function clearWinLabels() {
   S.seatEls.forEach((e) => e && e._win.classList.remove('show'));
 }
 
-function sparkle(at, n) {
-  for (let i = 0; i < n; i++) {
-    const sp = h('i', 'spark');
-    const ang = Math.random() * Math.PI * 2;
-    const dist = 30 + Math.random() * 70;
-    const to = { x: at.x + Math.cos(ang) * dist, y: at.y + Math.sin(ang) * dist - 20 };
-    fly(sp, at, to, { duration: 700 + Math.random() * 500, easing: 'cubic-bezier(.1,.7,.3,1)', scale: 0.4 });
-  }
-}
 
 function showEmote(seat, emoji) {
   if (seat == null) return;
@@ -1513,7 +1502,7 @@ function chatEl(m) {
 function renderChatAll() {
   const list = $('chat-list');
   list.innerHTML = '';
-  if (!S.chat.length) list.appendChild(h('div', 'empty-note', '아직 메시지가 없어요.<br>먼저 인사해 보세요 👋'));
+  if (!S.chat.length) list.appendChild(h('div', 'empty-note', '아직 메시지가 없어요'));
   S.chat.forEach((m) => list.appendChild(chatEl(m)));
 }
 function onChat(m) {
@@ -1834,12 +1823,12 @@ function openHelp() {
 
 function openGameOver(w) {
   openModal('게임 종료', (body) => {
-    body.innerHTML = `<div class="go"><div class="go-av">${esc(w.avatar)}</div><h4>${esc(w.name)} 님 우승! 🎉</h4><p>최종 칩 ${fmt(w.chips)}</p></div>
+    body.innerHTML = `<div class="go"><div class="go-av">${esc(w.avatar)}</div><h4>${esc(w.name)} 님 우승</h4><p>최종 칩 ${fmt(w.chips)}</p></div>
       <div class="modal-actions"><button class="btn" data-sb>순위표 보기</button><button class="btn btn-gold" data-x>확인</button></div>`;
     body.querySelector('[data-x]').onclick = closeModal;
     body.querySelector('[data-sb]').onclick = openScoreboard;
   });
-  if (S.state?.me?.id === w.id) { sound.play('win'); sparkle({ x: innerWidth / 2, y: innerHeight / 2 }, 40); }
+  if (S.state?.me?.id === w.id) sound.play('win');
 }
 
 // ───────────────────────── 로비 ─────────────────────────

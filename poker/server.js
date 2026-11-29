@@ -27,7 +27,7 @@ server.listen(PORT, HOST, () => {
   const dim = (s) => `\x1b[2m${s}\x1b[0m`;
   const bold = (s) => `\x1b[1m${s}\x1b[0m`;
   console.log('');
-  console.log(gold('   ♠ ♥  PIKU POKER  ♦ ♣'));
+  console.log(gold('   Piku Poker'));
   console.log(dim('   같은 와이파이의 친구들과 텍사스 홀덤'));
   console.log('');
   console.log(`   이 컴퓨터에서:   ${bold(`http://localhost:${PORT}`)}`);
