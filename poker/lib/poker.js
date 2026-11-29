@@ -27,6 +27,62 @@ function shuffle(deck, randInt = crypto.randomInt) {
   return deck;
 }
 
+/**
+ * 손으로 섞는 방식들. 화면 모션과 같은 순서로 실제 덱에 적용된다.
+ * 마지막은 항상 wash(전체 무작위 섞기)라서 결과 분포는 균등하다.
+ */
+const SHUFFLE_PASSES = {
+  // 두 더미로 나눠 한 장씩 무작위로 떨어뜨리며 합침 (Gilbert–Shannon–Reeds 모델)
+  riffle(deck, randInt) {
+    const cut = 22 + randInt(9);
+    const left = deck.slice(0, cut);
+    const right = deck.slice(cut);
+    const out = [];
+    while (left.length || right.length) {
+      const fromLeft = randInt(left.length + right.length) < left.length;
+      out.push(fromLeft ? left.shift() : right.shift());
+    }
+    return out;
+  },
+  // 위쪽 묶음을 떼어 아래로
+  cut(deck, randInt) {
+    const k = 10 + randInt(33);
+    return deck.slice(k).concat(deck.slice(0, k));
+  },
+  // 몇 장씩 떼어 반대편에 쌓기
+  overhand(deck, randInt) {
+    const rest = deck.slice();
+    const out = [];
+    while (rest.length) {
+      const k = Math.min(rest.length, 3 + randInt(8));
+      out.unshift(...rest.splice(0, k));
+    }
+    return out;
+  },
+  // 테이블에 펼쳐 문지르기: 완전 무작위
+  wash(deck, randInt) {
+    return shuffle(deck.slice(), randInt);
+  },
+};
+
+/**
+ * 덱에 여러 번의 셔플을 차례로 적용.
+ * @param {number[]} deck
+ * @param {number} count 총 횟수(마지막 1회는 wash)
+ * @returns {{ deck: number[], kinds: string[] }}
+ */
+function shuffleSequence(deck, count, randInt = crypto.randomInt) {
+  const pool = ['riffle', 'riffle', 'cut', 'overhand'];
+  const kinds = [];
+  let d = deck.slice();
+  for (let i = 0; i < count; i++) {
+    const kind = i === count - 1 ? 'wash' : pool[randInt(pool.length)];
+    d = SHUFFLE_PASSES[kind](d, randInt);
+    kinds.push(kind);
+  }
+  return { deck: d, kinds };
+}
+
 const CAT = {
   HIGH: 0, PAIR: 1, TWO_PAIR: 2, TRIPS: 3, STRAIGHT: 4,
   FLUSH: 5, FULL_HOUSE: 6, QUADS: 7, STRAIGHT_FLUSH: 8,
@@ -222,5 +278,5 @@ function equity(hands, board, opts = {}) {
 
 module.exports = {
   RANK_CH, SUIT_CH, CAT, CAT_NAMES,
-  rankOf, suitOf, toStr, fromStr, newDeck, shuffle, evaluate, scoreOf, equity,
+  rankOf, suitOf, toStr, fromStr, newDeck, shuffle, shuffleSequence, SHUFFLE_PASSES, evaluate, scoreOf, equity,
 };

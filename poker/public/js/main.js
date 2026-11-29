@@ -233,6 +233,7 @@ function onState(s, events) {
     if (ev.k === 'newHand') {
       S.dealHand = ev.id;
       S.dealOrder = ev.order;
+      S.dealOffset = ev.shuffle ? ev.shuffle.ms : 0;
     }
   }
   if (handId !== prevHandId) {
@@ -292,9 +293,18 @@ function areaPoint(p) {
   const r = $('table-area').getBoundingClientRect();
   return { x: r.left + p.x, y: r.top + p.y };
 }
+/** 덱 위치(테이블 영역 좌표): 비어 있는 보드 한가운데 */
+function deckPos() {
+  const b = $('board');
+  if (b.offsetParent) {
+    const r = b.getBoundingClientRect();
+    const a = $('table-area').getBoundingClientRect();
+    return { x: r.left - a.left + r.width / 2, y: r.top - a.top + r.height / 2 };
+  }
+  return { ...S.layout.center };
+}
 function deckPoint() {
-  const L = S.layout;
-  return areaPoint({ x: L.center.x, y: L.table.y + L.table.h * 0.2 });
+  return areaPoint(deckPos());
 }
 function rectCenter(el) {
   const r = el.getBoundingClientRect();
@@ -319,7 +329,11 @@ function renderAll(prev, events) {
 
 function renderTopbar(s) {
   const hand = s.hand;
-  $('tb-hand').textContent = hand ? `핸드 #${hand.number}` : s.started ? (s.paused ? '일시정지됨' : '다음 핸드 준비 중') : '대기 중';
+  const sh = s.shuffle?.last;
+  $('tb-hand').textContent = hand
+    ? `핸드 #${hand.number}${sh ? ` · 셔플 ${sh.count}회` : ''}`
+    : s.started ? (s.paused ? '일시정지됨' : '다음 핸드 준비 중') : '대기 중';
+  $('tb-hand').title = s.shuffle ? `누적 셔플 ${fmt(s.shuffle.total)}회` : '';
   const b = hand ? { sb: hand.sb, bb: hand.bb } : s.blinds;
   $('tb-blinds').textContent = `${fmtShort(b.sb)} / ${fmtShort(b.bb)}`;
 }
@@ -475,7 +489,7 @@ function renderSeatCards(s, e, seat, i, isMe) {
       cont.appendChild(c);
       if (dealing) {
         const idx = Math.max(0, S.dealOrder.indexOf(i));
-        const delay = 120 + (k * S.dealOrder.length + idx) * 110;
+        const delay = (S.dealOffset || 0) + 120 + (k * S.dealOrder.length + idx) * 110;
         animateDeal(c, delay, code !== 'XX');
       }
     } else if (c.dataset.code !== code) {
@@ -607,6 +621,112 @@ function renderDealer(s) {
   d.classList.add('show');
 }
 
+// ── 덱 셔플 모션 ──
+const SHUFFLE_NAME = { riffle: '리플', cut: '컷', overhand: '오버핸드', wash: '워시' };
+const DECK_CARDS = 10;
+
+/** 서버가 실제로 적용한 셔플 순서(steps)를 그대로 테이블 위에서 재생 */
+function playShuffle(sh) {
+  if (!sh || !S.layout) return;
+  $('deck-fx')?.remove();
+  const pos = deckPos();
+  const box = h('div', 'deck-fx');
+  box.id = 'deck-fx';
+  box.style.left = pos.x + 'px';
+  box.style.top = pos.y + 'px';
+  const stack = h('div', 'dk-stack');
+  const cards = [];
+  for (let i = 0; i < DECK_CARDS; i++) {
+    const c = cardEl('XX', true);
+    c.classList.add('instant', 'dk-card');
+    c.style.setProperty('--i', i);
+    stack.appendChild(c);
+    cards.push(c);
+  }
+  const label = h('div', 'dk-label');
+  box.append(stack, label);
+  $('table-area').appendChild(box);
+  const w = cards[0].offsetWidth, ht = cards[0].offsetHeight;
+  let t = 0;
+  sh.steps.forEach((st, i) => {
+    setTimeout(() => {
+      if (!box.isConnected) return;
+      label.innerHTML = `셔플 <b>${i + 1}</b> / ${sh.count}<small>${SHUFFLE_NAME[st.k] || ''}</small>`;
+      animatePass(st.k, cards, st.ms, w, ht);
+    }, t);
+    t += st.ms;
+  });
+  setTimeout(() => {
+    if (box.isConnected) label.innerHTML = `셔플 <b>${sh.count}</b>회 완료${sh.idle ? `<small>대기 ${sh.idle}회 포함</small>` : ''}`;
+  }, t);
+  const dealEnd = t + 200 + S.dealOrder.length * 2 * 110 + 700;
+  setTimeout(() => {
+    if (!box.isConnected) return;
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).onfinish = () => box.remove();
+  }, dealEnd);
+}
+
+function animatePass(kind, cards, ms, w, ht) {
+  const n = cards.length;
+  const opt = (extra = {}) => ({ duration: ms, easing: 'cubic-bezier(.45,.05,.35,1)', ...extra });
+  if (kind === 'riffle') {
+    // 두 더미로 갈라 브리지 모양으로 들었다가 엇갈려 합치기
+    cards.forEach((c, i) => {
+      const side = i % 2 ? 1 : -1;
+      c.animate([
+        { transform: 'none' },
+        { transform: `translate(${side * w * 0.6}px, ${ht * 0.03}px) rotate(${side * 7}deg)`, offset: 0.32 },
+        { transform: `translate(${side * w * 0.36}px, ${-ht * 0.1 - i}px) rotate(${-side * 12}deg)`, offset: 0.58 },
+        { transform: 'none' },
+      ], opt({ delay: i * 6, duration: ms - n * 6 }));
+    });
+    setTimeout(() => sound.play('shuffle'), ms * 0.55);
+  } else if (kind === 'cut') {
+    // 위쪽 절반을 떼어 옆으로 옮긴 뒤 아래로
+    cards.forEach((c, i) => {
+      const top = i >= n / 2;
+      c.animate(top ? [
+        { transform: 'none' },
+        { transform: `translate(${w * 0.95}px, ${-ht * 0.14}px) rotate(5deg)`, offset: 0.45 },
+        { transform: `translate(${w * 0.95}px, ${ht * 0.06}px)`, offset: 0.62 },
+        { transform: 'none' },
+      ] : [
+        { transform: 'none' },
+        { transform: `translate(0, ${-ht * 0.08}px)`, offset: 0.62 },
+        { transform: 'none' },
+      ], opt());
+    });
+    setTimeout(() => sound.play('flip'), ms * 0.6);
+  } else if (kind === 'overhand') {
+    // 몇 장씩 떼어 반대편으로 떨어뜨리기
+    const packets = 5;
+    cards.forEach((c, i) => {
+      const p = Math.floor((n - 1 - i) / (n / packets));
+      c.animate([
+        { transform: 'none' },
+        { transform: `translate(${-w * 0.5}px, ${-ht * 0.22}px) rotate(-10deg)`, offset: 0.5 },
+        { transform: 'none' },
+      ], { duration: ms * 0.5, delay: (p * ms * 0.5) / packets, easing: 'ease-in-out' });
+    });
+    setTimeout(() => sound.play('deal'), ms * 0.3);
+    setTimeout(() => sound.play('deal'), ms * 0.65);
+  } else {
+    // 워시: 펼쳐서 문지른 뒤 다시 모으기
+    cards.forEach((c) => {
+      const a = Math.random() * Math.PI * 2, r = w * (0.5 + Math.random() * 0.7);
+      const a2 = a + 1.2 + Math.random(), r2 = w * (0.3 + Math.random() * 0.6);
+      c.animate([
+        { transform: 'none' },
+        { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r * 0.6}px) rotate(${Math.random() * 120 - 60}deg)`, offset: 0.35 },
+        { transform: `translate(${Math.cos(a2) * r2}px, ${Math.sin(a2) * r2 * 0.6}px) rotate(${Math.random() * 120 - 60}deg)`, offset: 0.7 },
+        { transform: 'none' },
+      ], opt());
+    });
+    setTimeout(() => sound.play('fold'), ms * 0.2);
+    setTimeout(() => sound.play('fold'), ms * 0.6);
+  }
+}
+
 // ── 보드 ──
 function renderBoard(s) {
   const cont = $('board');
@@ -728,11 +848,11 @@ function renderCenterMsg(s) {
     const isHost = !!me?.isHost;
     if (s.gameOver && !s.started) {
       html = `<div class="cm-card"><div class="cm-title">🎉 ${esc(s.gameOver.avatar)} ${esc(s.gameOver.name)} 최종 우승!</div>
-        <div class="cm-sub">칩 ${fmt(s.gameOver.chips)}개로 테이블을 정복했습니다</div>
+        <div class="cm-sub">최종 칩 ${fmt(s.gameOver.chips)}</div>
         ${isHost ? '<button class="btn btn-gold" data-a="reset">새 게임 준비</button>' : ''}</div>`;
     } else if (!s.started) {
       const ready = s.eligibleCount >= 2;
-      const title = ready ? '준비 완료!' : '플레이어를 기다리는 중';
+      const title = ready ? '준비 완료' : '플레이어를 기다리는 중';
       let sub = `${seated}명 착석${ready ? '' : ' · 최소 2명이 필요해요'}`;
       if (ready && !isHost) sub += `<br>호스트 <b>${esc(s.hostName)}</b> 님이 곧 게임을 시작합니다`;
       if (!me || me.seat === null) sub += '<br>빈 자리를 눌러 앉으세요';
@@ -778,7 +898,7 @@ function controlMode(s) {
 function renderControls(s) {
   const me = s.me;
   const mh = $('my-hand');
-  if (me && me.inHand && me.hand && !me.folded && me.hand.label) {
+  if (me && me.inHand && me.hand && !me.folded && me.hand.label && s.hand.phase !== 'dealing') {
     const t = `<small>내 패</small>${esc(me.hand.label)}`;
     if (mh._t !== t) { mh.innerHTML = t; mh._t = t; }
     mh.classList.add('show');
@@ -993,18 +1113,18 @@ function buildInfo() {
         html = '<span class="info-text">빈 자리(<b>+</b>)를 눌러 게임에 참여하세요</span><button class="btn btn-sm" data-a="invite">친구 초대</button>';
       } else if (me.busted) {
         html = s.settings.allowRebuy
-          ? `<span class="info-text">칩을 모두 잃었어요 😢</span><button class="btn btn-gold btn-sm" data-a="rebuy">리바이 ${fmt(s.settings.startingStack)}</button><button class="btn btn-sm" data-a="stand">일어나기</button>`
-          : '<span class="info-text">탈락했습니다. 관전을 즐겨주세요!</span>';
+          ? `<span class="info-text">칩을 모두 잃었어요</span><button class="btn btn-gold btn-sm" data-a="rebuy">리바이 ${fmt(s.settings.startingStack)}</button><button class="btn btn-sm" data-a="stand">일어나기</button>`
+          : '<span class="info-text">탈락했습니다. 남은 게임은 관전할 수 있어요</span>';
       } else if (me.sittingOut) {
         html = '<span class="info-text">자리비움 중 — 핸드에 참여하지 않습니다</span><button class="btn btn-green btn-sm" data-a="back">게임 복귀</button>';
       } else if (s.hand && me.inHand && s.hand.result) {
         const w = s.hand.result.winners.find((x) => x.seat === me.seat);
-        const msg = w ? `<span class="info-text">🏆 <b style="color:var(--gold)">+${fmt(w.amount)}</b> 획득!</span>` : '<span class="info-text">다음 핸드가 곧 시작됩니다</span>';
+        const msg = w ? `<span class="info-text">🏆 <b style="color:var(--gold)">+${fmt(w.amount)}</b> 획득</span>` : '<span class="info-text">다음 핸드가 곧 시작됩니다</span>';
         html = msg + (!me.shown ? `<button class="btn btn-sm" data-a="show">${icon('cards', 15)} 내 카드 공개</button>` : '');
       } else if (s.hand && me.inHand && me.folded) {
         html = '<span class="info-text dots">폴드했습니다. 다음 핸드를 기다리는 중</span>';
       } else if (s.hand && me.inHand && me.allIn) {
-        html = '<span class="info-text">🔥 올인! 결과를 기다리는 중…</span>';
+        html = '<span class="info-text">올인했습니다. 결과를 기다리는 중</span>';
       } else if (s.hand && !me.inHand) {
         html = '<span class="info-text dots">다음 핸드부터 참여합니다</span>';
       } else if (!s.started) {
@@ -1060,7 +1180,7 @@ function handleEvent(ev, prev, s, snap) {
   const mySeat = s.me?.seat ?? null;
   switch (ev.k) {
     case 'newHand':
-      sound.play('shuffle');
+      playShuffle(ev.shuffle);
       break;
     case 'action':
       if (ev.type === 'fold') sound.play('fold');
@@ -1103,10 +1223,10 @@ function handleEvent(ev, prev, s, snap) {
       sound.play('join');
       break;
     case 'blindUp':
-      toast(`⏫ 블라인드 상승! ${fmt(ev.sb)} / ${fmt(ev.bb)}`, 'gold');
+      toast(`블라인드 상승: ${fmt(ev.sb)} / ${fmt(ev.bb)}`, 'gold');
       break;
     case 'start':
-      toast('🃏 게임 시작! 행운을 빕니다', 'gold');
+      toast('게임 시작', 'gold');
       break;
     case 'gameOver':
       openGameOver(ev.winner);
@@ -1552,10 +1672,10 @@ async function openInvite() {
     const steps = online
       ? `<div><b>1</b><span>링크를 카톡 등으로 보내거나 QR을 찍게 하세요</span></div>
          <div><b>2</b><span>와이파이가 달라도, LTE/5G 여도 어디서든 접속돼요</span></div>
-         <div><b>3</b><span>닉네임을 정하고 빈 자리에 앉으면 끝!</span></div>`
+         <div><b>3</b><span>닉네임을 정하고 빈 자리에 앉으면 됩니다</span></div>`
       : `<div><b>1</b><span>친구가 <b>같은 와이파이</b>에 연결되어 있는지 확인하세요</span></div>
          <div><b>2</b><span>휴대폰 카메라로 QR을 스캔하거나 주소를 입력하세요</span></div>
-         <div><b>3</b><span>닉네임을 정하고 빈 자리에 앉으면 끝!</span></div>`;
+         <div><b>3</b><span>닉네임을 정하고 빈 자리에 앉으면 됩니다</span></div>`;
     body.innerHTML = `<div class="invite">
       <div class="qr-box"><img alt="QR 코드" src="/qr.svg?u=${encodeURIComponent(main)}"></div>
       <div class="url-box"><code id="inv-url">${esc(main)}</code><button class="btn btn-sm btn-gold" id="inv-copy">${icon('copy', 15)} 복사</button></div>
@@ -1593,7 +1713,7 @@ function openScoreboard() {
   openModal('순위표', (body) => {
     const sb = S.state?.scoreboard || [];
     if (!sb.length) {
-      body.innerHTML = '<div class="empty-note">아직 기록이 없어요.<br>게임을 시작해 보세요!</div>';
+      body.innerHTML = '<div class="empty-note">아직 기록이 없어요</div>';
       return;
     }
     body.innerHTML = `<table class="sb-table"><thead><tr><th>플레이어</th><th>칩</th><th>손익</th><th>승리</th></tr></thead><tbody>

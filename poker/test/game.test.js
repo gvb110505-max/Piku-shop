@@ -198,3 +198,37 @@ test('퍼징: 무작위 행동 300핸드 동안 칩 보존 & 멈춤 없음', () 
     for (const p of g.players.values()) assert.ok(p.chips >= 0);
   }
 });
+
+test('셔플: 덱이 핸드 사이에 유지되고, 대기 시간에 따라 셔플 횟수가 늘어남', () => {
+  const { g, s } = setup(3);
+  const events = [];
+  g.on('update', (evs) => events.push(...evs));
+  s.runNext(); // 첫 핸드 시작
+  const first = g.lastShuffle;
+  assert.ok(first.count >= 3 && first.count <= 7 + first.idle, `count ${first.count}`);
+  // 덱은 항상 52장 순열
+  assert.deepEqual(g.deck.slice().sort((a, b) => a - b), Array.from({ length: 52 }, (_, i) => i));
+  const totalBefore = g.shuffleTotal;
+  // 핸드를 폴드로 끝내고 오래(60초) 기다린 뒤 다음 핸드
+  while (g.hand && g.hand.phase !== 'betting') s.runNext();
+  while (g.hand && !g.hand.result) g.act(g.playerAt(g.hand.toAct).id, 'fold');
+  g.lastShuffleAt -= 60000;
+  while (g.hand) s.runNext();
+  s.runNext();
+  assert.ok(g.hand, 'next hand started');
+  assert.ok(g.lastShuffle.idle >= 12, `idle passes ${g.lastShuffle.idle}`);
+  assert.equal(g.shuffleTotal, totalBefore + g.lastShuffle.count);
+});
+
+test('셔플 패스: 모든 방식이 52장 순열을 유지', () => {
+  const P = require('../lib/poker');
+  let seed = 3;
+  const randInt = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+  for (const kind of Object.keys(P.SHUFFLE_PASSES)) {
+    const out = P.SHUFFLE_PASSES[kind](P.newDeck(), randInt);
+    assert.deepEqual(out.slice().sort((a, b) => a - b), P.newDeck(), kind);
+  }
+  const seq = P.shuffleSequence(P.newDeck(), 6, randInt);
+  assert.equal(seq.kinds.length, 6);
+  assert.equal(seq.kinds[5], 'wash');
+});

@@ -773,3 +773,21 @@ input[type='range'].slider { -webkit-appearance: none; appearance: none; flex: 1
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ─────────────── 덱 셔플 ─────────────── */
+.deck-fx {
+  position: absolute; z-index: 4; transform: translate(-50%, -50%); pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; animation: deckIn 0.25s ease-out both;
+}
+@keyframes deckIn { from { opacity: 0; transform: translate(-50%, -40%) scale(0.9); } }
+.dk-stack { position: relative; --cw: calc(var(--bw) * 0.74); width: var(--cw); height: calc(var(--cw) * 1.4); }
+/* 라벨은 덱 아래에 겹치지 않게 띄움(덱 중심이 보드 중심과 맞도록) */
+.deck-fx .dk-label { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); }
+.dk-card { position: absolute !important; left: 0; top: 0; translate: calc(var(--i) * 0.35px) calc(var(--i) * -0.8px); }
+.dk-label {
+  font-size: 12px; font-weight: 750; padding: 3px 11px; border-radius: 999px; white-space: nowrap;
+  background: rgba(0, 0, 0, 0.62); border: 1px solid rgba(255, 255, 255, 0.1); color: #dfe5ec; font-variant-numeric: tabular-nums;
+}
+.dk-label b { color: var(--gold); font-weight: 900; }
+.dk-label small { color: var(--muted); margin-left: 6px; font-weight: 700; font-size: 11px; }
+.log-item.k-shuffle { color: #a5b4c7; }

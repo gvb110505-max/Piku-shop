@@ -32,6 +32,11 @@ const TIMING = {
   sitoutTurn: 1200,
   grace: 400,
   startDelay: 1600,
+  // 셔플 모션 (패스 종류별 기본 길이, 전체는 shuffleMax 안으로 압축)
+  shuffleKind: { riffle: 620, cut: 360, overhand: 460, wash: 700 },
+  shuffleMax: 2600,
+  shuffleIdleEvery: 4000, // 대기 중 이 시간마다 덱이 한 번씩 더 섞임
+  shuffleIdleCap: 12,
 };
 
 const BLIND_MULT = [1, 1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200, 300, 500];
@@ -99,6 +104,11 @@ class Game extends EventEmitter {
     this.timer = null;
     this.nextId = 1;
     this.handSeq = 0;
+    // 테이블에 놓인 덱: 핸드 사이에도 유지되고, 시간이 지날수록 섞인 횟수가 늘어남
+    this.deck = P.shuffle(P.newDeck(), this.randInt);
+    this.lastShuffleAt = this.now();
+    this.shuffleTotal = 0;
+    this.lastShuffle = null;
     this._flushQueued = false;
     this.gameOver = null;
   }
@@ -442,7 +452,7 @@ class Game extends EventEmitter {
       this.level = 0;
       this.levelStart = this.now();
       this.gameOver = null;
-      this.addLog('게임이 시작되었습니다! 행운을 빕니다 🍀', 'start');
+      this.addLog('게임 시작', 'start');
     } else {
       this.addLog('게임이 재개되었습니다', 'start');
     }
@@ -485,7 +495,7 @@ class Game extends EventEmitter {
     this.level = 0;
     this.gameOver = null;
     this.clearTimer();
-    this.addLog('새 게임이 준비되었습니다. 모든 칩이 초기화되었습니다.', 'start');
+    this.addLog('새 게임: 앉아 있는 모든 플레이어의 칩을 시작 칩으로 되돌렸습니다', 'start');
     this.emitEv({ k: 'reset' });
   }
 
@@ -536,7 +546,8 @@ class Game extends EventEmitter {
     }
 
     this.handNumber++;
-    const deck = P.shuffle(P.newDeck(), this.randInt);
+    const shuffle = this.shuffleDeck();
+    const deck = shuffle.deck;
     const h = {
       id: ++this.handSeq,
       number: this.handNumber,
@@ -577,9 +588,13 @@ class Game extends EventEmitter {
     this.postBlind(bbSeat, bb, 'bb');
 
     this.addLog(`── 핸드 #${h.number} · 블라인드 ${sb.toLocaleString()}/${bb.toLocaleString()} ──`, 'hand');
-    this.emitEv({ k: 'newHand', id: h.id, order, dealer });
+    this.addLog(`덱 셔플 ${shuffle.steps.length}회 (누적 ${this.shuffleTotal.toLocaleString()}회)`, 'shuffle');
+    this.emitEv({
+      k: 'newHand', id: h.id, order, dealer,
+      shuffle: { steps: shuffle.steps, ms: shuffle.ms, count: shuffle.steps.length, idle: shuffle.idle, total: this.shuffleTotal },
+    });
 
-    const dealMs = this.T.dealBase + order.length * 2 * this.T.dealPerCard;
+    const dealMs = shuffle.ms + this.T.dealBase + order.length * 2 * this.T.dealPerCard;
     const hid = h.id;
     this.schedule(dealMs, () => {
       if (!this.hand || this.hand.id !== hid) return;
@@ -589,6 +604,28 @@ class Game extends EventEmitter {
       if (first === null) return this.endRound();
       this.startTurn(first);
     });
+  }
+
+  /**
+   * 핸드 시작 시 덱 섞기.
+   * 마지막 셔플 이후 흐른 시간만큼(4초당 1회, 최대 12회) + 3~7회를 실제로 적용한다.
+   */
+  shuffleDeck() {
+    const randInt = this.randInt || ((n) => require('crypto').randomInt(n));
+    const now = this.now();
+    const idle = Math.min(this.T.shuffleIdleCap, Math.floor(Math.max(0, now - this.lastShuffleAt) / this.T.shuffleIdleEvery));
+    const count = idle + 3 + randInt(5);
+    const { deck, kinds } = P.shuffleSequence(this.deck, count, randInt);
+    this.deck = deck.slice();
+    this.lastShuffleAt = now;
+    this.shuffleTotal += count;
+    const base = kinds.map((k) => this.T.shuffleKind[k]);
+    const sum = base.reduce((a, b) => a + b, 0);
+    const scale = Math.min(1, this.T.shuffleMax / sum);
+    const steps = kinds.map((k, i) => ({ k, ms: Math.round(base[i] * scale) }));
+    const ms = steps.reduce((a, s) => a + s.ms, 0);
+    this.lastShuffle = { count, idle };
+    return { deck: deck.slice(), steps, ms, idle };
   }
 
   postBlind(seat, amount, type) {
@@ -817,7 +854,7 @@ class Game extends EventEmitter {
         for (const hp of live) hp.shown = true;
         this.computeEquity();
         this.emitEv({ k: 'reveal', seats: live.map((x) => x.seat) });
-        this.addLog('올인! 카드를 공개합니다', 'allin');
+        this.addLog('올인으로 남은 카드를 공개합니다', 'allin');
         delay = this.T.runoutReveal;
       }
       const hid = h.id;
@@ -1125,6 +1162,7 @@ class Game extends EventEmitter {
       seats,
       hand,
       eligibleCount: this.eligibleSeats().length,
+      shuffle: { total: this.shuffleTotal, last: this.lastShuffle },
       spectators,
       scoreboard,
       gameOver: this.gameOver,
