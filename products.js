@@ -47,3 +47,10 @@ const noStr = n => "NO." + String(n).padStart(2,"0");
 const INSTA_URL = INSTA_ID ? "https://instagram.com/" + INSTA_ID : "";
 const INSTA_LABEL = INSTA_ID ? "@" + INSTA_ID : "계정 준비 중";
 const detailUrl = no => "product.html?no=" + no;
+
+/* 구매하기 버튼: 인스타 아이디가 있으면 프로필로 이동 */
+function goBuy(){
+  if (INSTA_URL) { window.open(INSTA_URL, "_blank", "noopener"); }
+  else { alert("인스타그램 계정 준비 중이에요."); }
+  return false;
+}
