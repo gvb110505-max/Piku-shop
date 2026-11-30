@@ -1,0 +1,57 @@
+/* 관리자 페이지 */
+.hidden{display:none !important}
+.adm-hd{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--gray1)}
+.adm-hd .hd{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 12px;padding:14px 16px}
+.adm-hd .brand{white-space:nowrap}
+.adm-hd .brand small{font-size:11px;letter-spacing:2px;color:var(--gray2);margin-left:8px}
+.who{font-size:12px;color:var(--gray3);display:flex;align-items:center;flex-wrap:wrap;gap:6px;white-space:nowrap}
+.who .btn-line.sm{padding:6px 10px;font-size:11px;letter-spacing:1px}
+.tabs{max-width:960px;margin:0 auto;display:flex;gap:4px;padding:0 16px;overflow-x:auto}
+.tabs button{border:none;background:none;padding:10px 12px;font:inherit;font-size:13px;letter-spacing:1px;color:var(--gray2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--black);border-bottom-color:var(--black)}
+.adm{max-width:960px;margin:0 auto;padding:24px 16px 80px}
+.adm h2{font-size:12px;font-weight:400;letter-spacing:4px;text-transform:uppercase;margin:0 0 14px}
+.dim{color:var(--gray2)}
+.box{border:1px solid var(--gray1);padding:18px}
+.adm label,.modal label{display:block;font-size:11px;letter-spacing:2px;color:var(--gray2);margin:14px 0 6px;text-transform:uppercase}
+.box label:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-dark.sm,.btn-line.sm{padding:8px 14px;font-size:11px;letter-spacing:2px}
+.field.sm{width:auto;padding:8px 10px;font-size:13px}
+.red{border-color:#c0392b !important;color:#c0392b !important}
+.msg{font-size:12px;color:var(--gray2);margin-top:8px;line-height:1.6;min-height:1em}
+.msg.err{color:#c0392b}
+.help{font-size:12px;color:var(--gray2);line-height:1.8;margin-top:14px}
+.banner{border:1px solid #c0392b;color:#c0392b;padding:12px 14px;font-size:13px;line-height:1.7;margin-bottom:20px}
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.bar-top h2{margin:0}
+.list{border-top:1px solid var(--black)}
+.item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--gray1)}
+.thumb{width:56px;height:70px;flex:none;border:1px dashed #c9c9c9;background:#fafafa center/cover no-repeat}
+.item .meta{flex:1;min-width:0}
+.item .t{font-size:14px;letter-spacing:1px}
+.item .s{font-size:12px;color:var(--gray2);margin-top:3px;line-height:1.6;word-break:break-all}
+.badge{display:inline-block;font-size:10px;letter-spacing:1px;padding:2px 7px;border:1px solid var(--gray1);margin-left:6px;vertical-align:middle}
+.badge.on{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+.badge.warn{border-color:#c0392b;color:#c0392b}
+.empty{padding:30px 0;color:var(--gray2);font-size:13px}
+.newtoken{margin-top:14px;padding:14px;background:#f6f6f6;font-size:13px;line-height:1.8;word-break:break-all}
+.newtoken code{font-size:14px;user-select:all}
+.dim-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px}
+.dim-bg.open{display:flex}
+.modal{background:#fff;border:1px solid var(--black);width:min(580px,100%);padding:22px 18px}
+.modal .top{display:flex;justify-content:space-between;align-items:center}
+.modal .top b{font-weight:400;font-size:18px;letter-spacing:2px}
+.modal textarea{resize:vertical;line-height:1.7}
+.modal .check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--black)}
+.modal .foot{display:flex;justify-content:space-between;gap:8px;margin-top:22px}
+.photos{display:flex;flex-wrap:wrap;gap:8px}
+.photos .p{position:relative;width:90px;height:112px;border:1px solid var(--gray1);background:#fafafa center/cover no-repeat}
+.photos .p.main{outline:2px solid var(--black);outline-offset:-2px}
+.photos .tag{position:absolute;left:0;top:0;background:#0d0d0d;color:#fff;font-size:10px;padding:2px 6px}
+.photos .x{position:absolute;right:2px;top:2px;width:24px;height:24px;border:none;background:rgba(255,255,255,.9);cursor:pointer}
+.photos .mk{position:absolute;left:2px;right:2px;bottom:2px;border:none;background:rgba(255,255,255,.9);font-size:10px;padding:3px;cursor:pointer}
+.add-ph{width:90px;height:112px;border:1px dashed var(--black);display:flex !important;align-items:center;justify-content:center;text-align:center;font-size:12px !important;letter-spacing:0 !important;line-height:1.6;cursor:pointer;margin:0 !important;color:var(--black) !important}
+.add-ph input{display:none}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.adm section{max-width:none;padding:0}

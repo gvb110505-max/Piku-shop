@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIKU</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/home.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="#top" class="brand">PIKU</a>
+    <div class="searchbox">
+      <input type="text" id="searchInput" placeholder="SEARCH" autocomplete="off">
+      <span class="sicon">⌕</span>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <a class="cart-link" href="/cart.html">CART<b data-cart-count>0</b></a>
+    <ul class="navlinks">
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#lookbook">Lookbook</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <h1>PIKU</h1>
+</header>
+
+<section id="today">
+  <div class="sec-head">
+    <h2>Today's Pick</h2>
+    <span class="cnt" id="todayDate"></span>
+  </div>
+  <p class="sec-sub" id="todaySub"></p>
+  <div class="today" id="todayCard"></div>
+</section>
+
+<section id="shop">
+  <div class="sec-head">
+    <h2 id="shopTitle">Shop</h2>
+    <span class="cnt" id="shopCnt"></span>
+  </div>
+  <p class="sec-sub" id="shopSub"></p>
+  <div class="grid" id="productGrid"></div>
+</section>
+
+<section id="lookbook">
+  <div class="sec-head">
+    <h2>Lookbook</h2>
+  </div>
+  <div class="look">
+    <div class="ph big"><span class="icon">＋</span><span class="hint">메인 화보 넣기</span></div>
+    <div class="ph sm"><span class="icon">＋</span><span class="hint">사진 넣기</span></div>
+    <div class="ph sm"><span class="icon">＋</span><span class="hint">사진 넣기</span></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="sec-head">
+    <h2>About</h2>
+  </div>
+  <div class="about">
+    <div class="ph"><span class="icon">＋</span><span class="hint">브랜드 사진 넣기</span></div>
+    <div>
+      <h3>PIKU</h3>
+      <p>서울 기반 의류 브랜드.<br>블랙 · 화이트 · 그레이.</p>
+    </div>
+  </div>
+</section>
+
+<div class="signup" id="signup">
+  <h2>NEWSLETTER</h2>
+  <p>입고 소식 알림</p>
+  <div class="row">
+    <input type="email" id="email" placeholder="이메일 주소">
+    <button id="subscribeBtn">구독</button>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-top">
+    <div class="foot-brand">PIKU</div>
+    <div class="foot-cols">
+      <div>
+        <h4>Shop</h4>
+        <a href="#shop">이번 시즌</a>
+        <a href="#today">오늘의 추천</a>
+        <a href="#lookbook">룩북</a>
+      </div>
+      <div>
+        <h4>Info</h4>
+        <a href="#about">브랜드</a>
+        <a href="#signup">문의</a>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <a href="#" data-insta-link target="_blank" rel="noopener">Instagram</a>
+        <a href="#">YouTube</a>
+      </div>
+    </div>
+  </div>
+  <div class="foot-bot">
+    <span>© 2026 PIKU</span>
+    <span>MADE BY 정세현</span>
+  </div>
+</footer>
+
+<script type="module" src="/js/pages/home.js"></script>
+</body>
+</html>

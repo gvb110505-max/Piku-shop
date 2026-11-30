@@ -1,0 +1,24 @@
+{
+  "name": "piku-shop",
+  "version": "1.0.0",
+  "description": "PIKU 쇼핑몰 (Cloudflare Workers + D1 + PayApp)",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply piku-shop --local && wrangler dev",
+    "test": "node test/api.test.mjs",
+    "db:migrate": "wrangler d1 migrations apply piku-shop --remote",
+    "deploy": "wrangler deploy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gvb110505-max/Piku-shop.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gvb110505-max/Piku-shop/issues"
+  },
+  "homepage": "https://github.com/gvb110505-max/Piku-shop#readme",
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  },
+  "private": true,
+  "type": "module"
+}

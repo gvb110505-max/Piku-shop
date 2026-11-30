@@ -1,0 +1,27 @@
+# PIKU 쇼핑몰 — Cloudflare Worker (서버 API + 정적 파일)
+name = "piku-shop"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# public/ 폴더의 html·css·js를 그대로 서비스하고, /api/* 만 서버 코드가 처리
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "piku-shop"
+database_id = "00000000-0000-0000-0000-000000000000"  # 배포 시 실제 ID로 교체
+migrations_dir = "migrations"
+
+[vars]
+# "payapp": 실제 결제 / "mock": 테스트용 가짜 결제 (로컬 개발 전용)
+PAYMENT_MODE = "payapp"
+
+# 비밀값은 코드에 쓰지 말고 `wrangler secret put` 으로 등록:
+#   ADMIN_TOKEN      최고관리자(owner) 토큰
+#   PAYAPP_USERID    페이앱 판매자 아이디
+#   PAYAPP_LINKKEY   페이앱 연동 KEY
+#   PAYAPP_LINKVAL   페이앱 연동 VALUE

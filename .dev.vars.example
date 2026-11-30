@@ -1,0 +1,5 @@
+PAYMENT_MODE=mock
+ADMIN_TOKEN=dev-owner-token
+PAYAPP_USERID=mockseller
+PAYAPP_LINKKEY=mock-linkkey
+PAYAPP_LINKVAL=mock-linkval
