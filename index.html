@@ -42,7 +42,7 @@ nav{
   display:flex;align-items:center;justify-content:space-between;gap:20px;
   padding:16px 24px;
 }
-.brand{font-size:22px;font-weight:800;letter-spacing:6px;text-decoration:none;color:var(--black)}
+.brand{font-size:22px;font-weight:300;letter-spacing:6px;text-decoration:none;color:var(--black)}
 .navlinks{display:flex;gap:28px;list-style:none}
 .navlinks a{color:var(--gray3);text-decoration:none;font-size:12px;letter-spacing:2px;text-transform:uppercase;transition:color .2s}
 .navlinks a:hover{color:var(--black)}
@@ -70,10 +70,10 @@ nav{
 }
 .sr-item:last-child{border-bottom:none}
 .sr-item:hover{background:#fafafa}
-.sr-item .no{font-weight:700;font-size:13px;letter-spacing:1px}
+.sr-item .no{font-weight:400;font-size:13px;letter-spacing:1px}
 .sr-item .tp{font-size:11px;color:var(--gray2);letter-spacing:1px;margin-top:2px}
 .sr-item .r{display:flex;align-items:center;gap:10px}
-.sr-item .pr{font-size:13px;font-weight:600}
+.sr-item .pr{font-size:13px;font-weight:400}
 .tag{
   font-size:10px;padding:3px 8px;border:1px solid var(--gray1);
   color:var(--gray3);letter-spacing:1px;white-space:nowrap;
@@ -87,13 +87,13 @@ nav{
   padding:90px 24px 80px;
 }
 .hero .season{font-size:11px;letter-spacing:5px;color:var(--gray2);margin-bottom:22px;text-transform:uppercase}
-.hero h1{font-size:clamp(56px,14vw,130px);font-weight:800;letter-spacing:14px;line-height:1;transform:translateX(-10px)}
+.hero h1{font-size:clamp(56px,14vw,130px);font-weight:300;letter-spacing:14px;line-height:1;transform:translateX(-10px)}
 .hero .sub{margin-top:22px;font-size:13px;color:var(--gray3);letter-spacing:1px;line-height:1.8}
 .hero .cta{
   display:inline-block;margin-top:36px;
   background:var(--black);color:var(--white);
   padding:14px 40px;text-decoration:none;
-  font-size:12px;letter-spacing:3px;font-weight:600;
+  font-size:12px;letter-spacing:3px;font-weight:400;
   transition:opacity .2s;
 }
 .hero .cta:hover{opacity:.8}
@@ -101,7 +101,7 @@ nav{
 /* ---------- section ---------- */
 section{max-width:1200px;margin:0 auto;padding:70px 24px}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;gap:14px;flex-wrap:wrap}
-.sec-head h2{font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase}
+.sec-head h2{font-size:13px;font-weight:400;letter-spacing:4px;text-transform:uppercase}
 .sec-head .cnt{font-size:12px;color:var(--gray2);letter-spacing:1px}
 .sec-sub{font-size:12px;color:var(--gray2);letter-spacing:.5px;margin-bottom:34px}
 
@@ -113,13 +113,13 @@ section{max-width:1200px;margin:0 auto;padding:70px 24px}
 .today .ph{aspect-ratio:4/5;border-right:1px solid var(--gray1)}
 .today .info{padding:48px 44px;display:flex;flex-direction:column;justify-content:center}
 .today .lbl{font-size:10px;letter-spacing:4px;color:var(--gray2);margin-bottom:20px;text-transform:uppercase}
-.today h3{font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:2px;margin-bottom:6px}
+.today h3{font-size:clamp(30px,5vw,52px);font-weight:300;letter-spacing:2px;margin-bottom:6px}
 .today .tp{font-size:12px;color:var(--gray2);letter-spacing:2px;margin-bottom:24px;text-transform:uppercase}
-.today .pr{font-size:22px;font-weight:600;margin-bottom:28px}
+.today .pr{font-size:22px;font-weight:400;margin-bottom:28px}
 .today .btn{
   align-self:flex-start;
   border:1px solid var(--black);background:none;color:var(--black);
-  padding:12px 32px;font-size:11px;letter-spacing:3px;font-weight:600;cursor:pointer;
+  padding:12px 32px;font-size:11px;letter-spacing:3px;font-weight:400;cursor:pointer;
   transition:background .2s,color .2s;
 }
 .today .btn:hover{background:var(--black);color:var(--white)}
@@ -143,9 +143,9 @@ section{max-width:1200px;margin:0 auto;padding:70px 24px}
 .card .ph{aspect-ratio:3/4}
 .card .tag{position:absolute;top:10px;left:10px;z-index:2;background:var(--white)}
 .card .meta{padding:14px 14px 18px}
-.card .no{font-size:13px;font-weight:700;letter-spacing:1px}
+.card .no{font-size:13px;font-weight:400;letter-spacing:1px}
 .card .tp{font-size:10px;color:var(--gray2);letter-spacing:2px;margin-top:3px;text-transform:uppercase}
-.card .pr{font-size:13px;font-weight:600;margin-top:8px}
+.card .pr{font-size:13px;font-weight:400;margin-top:8px}
 .empty{grid-column:1/-1;background:var(--white);padding:50px;text-align:center;color:var(--gray2);font-size:13px}
 
 /* ---------- lookbook ---------- */
@@ -157,12 +157,12 @@ section{max-width:1200px;margin:0 auto;padding:70px 24px}
 /* ---------- about ---------- */
 .about{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
 .about .ph{aspect-ratio:1;border:1px solid var(--gray1)}
-.about h3{font-size:26px;font-weight:800;letter-spacing:3px;margin-bottom:24px}
+.about h3{font-size:26px;font-weight:300;letter-spacing:3px;margin-bottom:24px}
 .about p{color:var(--gray3);line-height:2;font-size:14px;margin-bottom:16px}
 
 /* ---------- newsletter ---------- */
 .signup{border-top:1px solid var(--gray1);border-bottom:1px solid var(--gray1);text-align:center;padding:70px 24px}
-.signup h2{font-size:22px;font-weight:800;letter-spacing:4px;margin-bottom:12px}
+.signup h2{font-size:22px;font-weight:300;letter-spacing:4px;margin-bottom:12px}
 .signup p{font-size:12px;color:var(--gray2);letter-spacing:1px;margin-bottom:28px}
 .signup .row{display:flex;max-width:420px;margin:0 auto}
 .signup input{
@@ -171,7 +171,7 @@ section{max-width:1200px;margin:0 auto;padding:70px 24px}
 }
 .signup button{
   background:var(--black);color:var(--white);border:1px solid var(--black);
-  padding:13px 26px;font-size:11px;letter-spacing:2px;font-weight:600;cursor:pointer;
+  padding:13px 26px;font-size:11px;letter-spacing:2px;font-weight:400;cursor:pointer;
   transition:opacity .2s;white-space:nowrap;
 }
 .signup button:hover{opacity:.85}
@@ -179,7 +179,7 @@ section{max-width:1200px;margin:0 auto;padding:70px 24px}
 /* ---------- footer ---------- */
 footer{max-width:1200px;margin:0 auto;padding:56px 24px 100px}
 .foot-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:36px;margin-bottom:44px}
-.foot-brand{font-size:24px;font-weight:800;letter-spacing:6px}
+.foot-brand{font-size:24px;font-weight:300;letter-spacing:6px}
 .foot-cols{display:flex;gap:70px}
 .foot-cols h4{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray2);margin-bottom:16px}
 .foot-cols a{display:block;color:var(--gray3);text-decoration:none;font-size:13px;margin-bottom:10px;transition:color .2s}
@@ -219,26 +219,11 @@ a.card{display:block}
 .buy-fab{
   position:fixed;right:20px;bottom:20px;z-index:120;
   background:#0d0d0d !important;color:#fff !important;border:none;
-  padding:16px 28px;font-size:12px;letter-spacing:3px;font-weight:700;cursor:pointer;
+  padding:16px 28px;font-size:12px;letter-spacing:3px;font-weight:400;cursor:pointer;
   box-shadow:4px 4px 0 rgba(0,0,0,.15);transition:opacity .2s;
 }
+.buy-fab{text-decoration:none}
 .buy-fab:hover{opacity:.85}
-.buy-fab small{display:block;font-size:10px;letter-spacing:1px;font-weight:400;opacity:.75;margin-top:4px}
-.buy-dim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
-.buy-dim.open{display:flex}
-.buy-modal{
-  background:#fff !important;border:1px solid var(--black);width:min(380px,100%);
-  padding:40px 30px 30px;text-align:center;position:relative;
-}
-.buy-modal .x{position:absolute;top:12px;right:14px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--black)}
-.buy-modal .lbl{font-size:10px;letter-spacing:4px;color:var(--gray2);margin-bottom:14px}
-.buy-modal h3{font-size:20px;font-weight:800;letter-spacing:2px;margin-bottom:16px;line-height:1.5}
-.buy-modal .id{font-size:18px;font-weight:700;margin-bottom:14px}
-.buy-modal p{font-size:12px;color:var(--gray3);line-height:1.9;margin-bottom:24px}
-.buy-modal a{
-  display:block;background:#0d0d0d !important;color:#fff !important;text-decoration:none;
-  padding:14px;font-size:12px;letter-spacing:3px;font-weight:700;
-}
 
 /* 다크모드 강제 무효화 */
 html,body{background:#ffffff !important;color:#0d0d0d !important}
@@ -254,17 +239,7 @@ nav{background:rgba(255,255,255,.96) !important}
 </head>
 <body style="background:#ffffff !important;color:#0d0d0d !important">
 
-<div class="buy-dim" id="buyDim" onclick="if(event.target===this)closeBuy()">
-  <div class="buy-modal">
-    <button class="x" onclick="closeBuy()">✕</button>
-    <h3>구매는<br>인스타그램 프로필에서</h3>
-    <div class="id" id="buyId"></div>
-    <a id="buyLink" href="#" target="_blank" rel="noopener">인스타그램에서 구매하기</a>
-  </div>
-</div>
-<button class="buy-fab" onclick="openBuy()">구매하기<small>구매는 인스타 프로필</small></button>
-
-<div class="strip">구매는 인스타그램 프로필에서 · <span id="stripId"></span></div>
+<a class="buy-fab" href="#" onclick="return goBuy()">구매하기</a>
 
 <nav>
   <div class="nav-in">
@@ -283,9 +258,7 @@ nav{background:rgba(255,255,255,.96) !important}
 </nav>
 
 <header class="hero" id="top">
-  <p class="season" id="heroSeason"></p>
   <h1>PIKU</h1>
-  <a href="#shop" class="cta">SHOP NOW</a>
 </header>
 
 <section id="today">
@@ -379,8 +352,6 @@ function getSeason(){
 }
 const season = getSeason();
 
-document.getElementById("heroSeason").textContent =
-  EN[season] + " COLLECTION " + new Date().getFullYear();
 
 /* ---------- 메인: 현재 계절만 ---------- */
 const seasonal = products.filter(p => p.season === season);
@@ -426,7 +397,6 @@ grid.innerHTML = seasonal.length
       <span class="hint">사진 넣기</span>
     </div>
     <div class="info">
-      <div class="lbl">${EN[pick.season]} · TODAY'S PICK</div>
       <h3>${noStr(pick.no)}</h3>
       <div class="tp">${pick.type}</div>
       <div class="pr">${won(pick.price)}</div>
@@ -478,21 +448,12 @@ function subscribe(){
 </script>
 <script>
 /* ================= 구매 안내 (인스타그램) ================= */
-document.getElementById("buyId").textContent = INSTA_LABEL;
-document.getElementById("stripId").textContent = INSTA_LABEL;
 if (INSTA_URL) {
-  document.getElementById("buyLink").href = INSTA_URL;
+  document.querySelector(".buy-fab").href = INSTA_URL;
   document.querySelectorAll(".insta-link").forEach(a => a.href = INSTA_URL);
 } else {
-  document.getElementById("buyLink").style.display = "none";
   document.querySelectorAll(".insta-link").forEach(a => a.style.display = "none");
 }
-
-function openBuy(){
-  document.getElementById("buyDim").classList.add("open");
-}
-function closeBuy(){ document.getElementById("buyDim").classList.remove("open"); }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeBuy(); });
 </script>
 </body>
 </html>
